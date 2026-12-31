@@ -1,4 +1,5 @@
 // GET /api/health -> 200 {ok: true} when Ask can reach the model, 503 otherwise.
+// ask.html calls it once per visit: anything but 200 shows the stored answers only.
 //
 // It lists the models on the configured key, which costs no tokens, so the
 // uptime workflow (.github/workflows/uptime.yml) can call it as often as it

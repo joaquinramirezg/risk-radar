@@ -89,6 +89,20 @@
     </div>
   </section>
 
+  <section class="section" id="scorecard" style="--hm: 2" aria-labelledby="sc-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="sc-h">The scorecard, graded as the filings land</h2>
+        <p id="sc-lede">Each company is graded once its next 10-K is filed and run through the same pipeline. Most are due by March 1, 2027.</p>
+      </div>
+      <div class="ui ui-scorecard fc-sc-wrap"><table class="fc-sc">
+        <thead><tr><th scope="col">Theme</th><th scope="col">Forecasts</th><th scope="col">Graded</th><th scope="col">Added so far</th><th scope="col">Brier, this model</th><th scope="col">Brier, theme's share</th></tr></thead>
+        <tbody id="sc-body"></tbody>
+      </table></div>
+      <p class="cmp__note" id="sc-note">Brier score is the average squared miss, lower is better. A forecast is graded only if it was frozen before the company filed; one filed earlier is refused, never scored.</p>
+    </div>
+  </section>
+
   <section class="section" id="method" style="--hm: 2" aria-labelledby="method-h">
     <div class="wrap">
       <div class="section-head">

@@ -1,5 +1,7 @@
 // Ask: posts the question to /api/ask and shows the answer with its numbered sources. Before the
 // first question it shows a real earlier answer (data/example.json), labelled as such.
+// When the live model is off (no key, a rejected key, a spent limit), /api/health says so and the
+// page says it up front: the stored answers and search keep working, typed questions are paused.
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const out = document.getElementById("askout"), list = document.getElementById("asksrc"), form = document.getElementById("askf"), input = document.getElementById("askq");
 
@@ -22,9 +24,25 @@ function render(body, q, earlier) {
 let examples = null;
 const loadExamples = () => (examples ??= fetch("data/examples.json").then(r => (r.ok ? r.json() : { answers: {} })).catch(() => ({ answers: {} })));
 
+// One free check per visit (api/health.js lists models, no tokens). Anything but ok = paused.
+const live = fetch("/api/health", { cache: "no-store" }).then(r => r.ok).catch(() => false);
+const PAUSED = "Live questions are paused right now. The stored questions below still show real answers, and search covers every filing.";
+live.then(on => {
+  if (on) return;
+  const note = document.createElement("p");
+  note.className = "ask-wait ask-paused";
+  note.textContent = PAUSED;
+  form.insertAdjacentElement("afterend", note);
+});
+
 async function ask(q) {
   const pre = (await loadExamples()).answers?.[q];
   if (pre) return render(pre, q, true);
+  if (!(await live)) {
+    out.innerHTML = `<p class="ask-wait">${esc(PAUSED)} <a class="link" href="browse.html#?q=${encodeURIComponent(q.split(" ").slice(0, 3).join(" "))}">Search the text instead</a></p>`;
+    list.innerHTML = "";
+    return;
+  }
   out.innerHTML = `<p class="ask-wait">Searching both years of filings…</p>`;
   list.innerHTML = "";
   try {

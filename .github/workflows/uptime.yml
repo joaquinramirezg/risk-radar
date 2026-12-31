@@ -1,10 +1,11 @@
-# Checks the live site every six hours. A failed run means GitHub emails the
-# repo owner, so a broken key or a spent API limit is noticed the same day.
-# /api/health spends no tokens (see api/health.js).
+# Checks the live site once a day. A failed run means GitHub emails the repo
+# owner, so it only fails when a visitor would see something broken: a page or
+# the stored answers not loading. The live model being off is not a failure:
+# ask.html checks /api/health itself and falls back to the stored answers.
 name: uptime
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "17 14 * * *"
   workflow_dispatch:
 permissions: {}
 jobs:
@@ -18,7 +19,9 @@ jobs:
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://risk-radar-ten.vercel.app/$p")
             echo "/$p $code"; test "$code" = 200
           done
-      - name: Ask can reach the model
+      - name: Stored answers load
         run: |
-          body=$(curl -s -w "\n%{http_code}" https://risk-radar-ten.vercel.app/api/health)
-          echo "$body"; test "$(echo "$body" | tail -1)" = 200
+          code=$(curl -s -o /dev/null -w "%{http_code}" https://risk-radar-ten.vercel.app/data/examples.json)
+          echo "/data/examples.json $code"; test "$code" = 200
+      - name: Live model (report only, never fails)
+        run: curl -s https://risk-radar-ten.vercel.app/api/health || true

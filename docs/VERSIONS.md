@@ -58,7 +58,7 @@ checked once the filing exists?
   logistic model, scored one year back out of sample (`tools/forecast.py`).
 - A scorer that refuses any forecast frozen on or after a company's filing
   date, and a CI check that fails if a frozen forecast changes.
-- `forecast.html`, gated (tasteskill PASS) and linked from every page.
+- `forecast.html`, linked from every page.
 
 **Result.** 30 of 102 companies wrote new 10-Q risk text since their latest
 10-K. Backtest Brier: model 0.166 (0.151 to 0.181), B0 0.182, B1 0.178; model

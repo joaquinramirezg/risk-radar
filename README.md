@@ -5,6 +5,12 @@ and it made public predictions it will be graded on.
 
 Live: https://risk-radar-ten.vercel.app
 
+Where it stands (Dec 2026): the 808 forecasts were frozen on Nov 17 2026 and
+are graded as the 2027 10-Ks land, most of them by Mar 1 2027, on a public
+scorecard (`forecast.html#scorecard`). Ask answers about 80% of test questions
+correctly across two runs (83% and 78%). When the live model is off, the stored
+answers and full-text search still work.
+
 ![Risk Radar demo: the S&P 100 board, a question answered with cited sentences, the forecast](docs/demo.gif)
 
 ## In 60 seconds
@@ -18,7 +24,7 @@ answered one question and has one number that says whether it worked:
 | Version | Question | Headline number |
 |---|---|---|
 | v1, the radar | What did each company change in its risk factors this year? | 80 of 102 added or expanded AI risk |
-| v2, Ask the filings | Can anyone ask the filings and trust the answer? | 83% of answers correct (72% to 93%) |
+| v2, Ask the filings | Can anyone ask the filings and trust the answer? | 83% of answers correct (72% to 93%); 78% on a rerun |
 | v3, the forecast | What will each company add next, in a way that can be checked? | Backtest Brier 0.166 vs 0.182 for the base rate |
 | v4, in public | Does it hold up in use? | Counting questions right: 16 of 30 before a fix, 28 of 30 after |
 
@@ -99,9 +105,12 @@ Budget: at most $2 a month. One answer costs about $0.0006 to $0.001.
   instance; the workspace limit cannot be bypassed.
 - Optional, not built: a durable monthly counter (Upstash Redis through the
   Vercel Marketplace, free tier) refusing above `MONTHLY_CAP` = 1,500 answers.
-- `GET /api/health` lists the models on the key, which spends no tokens;
-  `.github/workflows/uptime.yml` calls it and loads every page every six
-  hours, and a failed run emails the repo owner.
+- `GET /api/health` lists the models on the key, which spends no tokens.
+  The Ask page calls it once per visit: if the key is missing, rejected or
+  over its limit, the page says live questions are paused and keeps serving
+  the stored answers and search. `.github/workflows/uptime.yml` loads every
+  page and the stored answers once a day, and a failed run emails the repo
+  owner; the live model being off is reported, not treated as a failure.
 4. `api/_tools/eval.mjs` runs the golden set through the same search and agent
    code that ships.
 
@@ -179,5 +188,4 @@ grading, $0.13, and the stored example answers, under $0.01).
     node api/_tools/eval.mjs report            # writes site/data/eval.json
     node api/_tools/dev.mjs                    # local site on :8787
 
-Decisions and their reasons: `DECISIONS.md`. Every version, what it answered
-and what it measured: `docs/VERSIONS.md`.
+Every version, what it answered and what it measured: `docs/VERSIONS.md`.

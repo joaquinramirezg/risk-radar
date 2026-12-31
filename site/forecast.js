@@ -79,4 +79,18 @@ Promise.all(["index", "forecast", "forecast_score"].map(opt)).then(([ix, fc, sc]
 
   pick.dataset.t = showcase;
   open(showcase);
+
+  // The scorecard: every theme's forecasts, how many are graded, and the Brier score so far for the
+  // model and for each theme's share (b0). Until a company is scored, its rows count as pending.
+  const resolved = sc?.resolved || [];
+  const brier = (rs, k) => rs.reduce((a, r) => a + (by.get(`${r.ticker}|${r.theme}`)[k] - r.y) ** 2, 0) / rs.length;
+  const row = (label, fs, rs) => `<tr><th scope="row">${esc(label)}</th><td>${fs.length}</td><td>${rs.length}</td>`
+    + `<td>${rs.length ? rs.filter(r => r.y).length : "pending"}</td>`
+    + `<td>${rs.length ? brier(rs, "p").toFixed(3) : "pending"}</td><td>${rs.length ? brier(rs, "b0").toFixed(3) : "pending"}</td></tr>`;
+  document.getElementById("sc-body").innerHTML = fc.themes.map(t => row(SHORT[t] || t, fc.forecasts.filter(f => f.theme === t), resolved.filter(r => r.theme === t))).join("")
+    + row("All themes", fc.forecasts, resolved).replace("<tr>", '<tr class="fc-sc__all">');
+  const nCos = new Set(fc.forecasts.map(f => f.ticker)).size;
+  document.getElementById("sc-lede").textContent = resolved.length
+    ? `${sc.companies_scored} of ${nCos} companies graded so far, ${resolved.length} of ${fc.forecasts.length} forecasts. The rest are pending until their 10-K is filed; most are due by March 1, 2027.`
+    : `0 of ${nCos} companies graded so far. The first 10-Ks filed after the freeze are expected in late January 2027, and most are due by March 1, 2027. Every row fills in as they land.`;
 });
