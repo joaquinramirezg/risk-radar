@@ -13,7 +13,7 @@ test questions correctly across two runs (83% and 78%), and every one of its
 graded answers is on the site (`exam.html`). The live site is static: no
 server, no API key, nothing that costs money per visitor.
 
-![Risk Radar demo: the S&P 100 board, a question answered with cited sentences, the forecast](docs/demo.gif)
+![Risk Radar demo: the S&P 100 board by risk theme, the AI analyst's graded exam, the forecast scorecard](docs/demo.gif)
 
 ## In 60 seconds
 
