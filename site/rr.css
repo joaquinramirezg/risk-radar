@@ -235,3 +235,7 @@ del.rl { color: var(--del); background: var(--del-bg); text-decoration: line-thr
 .exam-stats dd { margin: var(--s-2) 0 0; color: var(--p-muted); font-size: 15px; }
 .exam-stats dd b { display: block; color: var(--p-ink); font: 500 40px/1.1 var(--font-display); letter-spacing: -0.02em; }
 @media (max-width: 639px) { .exam-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Inner-page heroes size to their content; only the home hero fills the screen. */
+main > :is(.hero--centred, .hero--split) { height: auto; min-height: 0; }
+main > :is(.hero--centred, .hero--split) > .wrap { height: auto; }

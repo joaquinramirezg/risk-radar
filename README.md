@@ -37,20 +37,15 @@ $0.0102 an answer. Paired against Haiku it answers 9 more in 100 correctly,
 95% interval -2 to 20, at 18 times the cost, so Haiku stays. A stricter
 grounding prompt on Haiku dropped correct answers to 72% and was reverted.
 
-Claude Sonnet 5.5 on the same questions: 93% correct, 89% of claims backed,
-$0.0102 an answer. Paired against Haiku it answers 9 more in 100 correctly,
-95% interval -2 to 20, at 18 times the cost, so Haiku stays. A stricter
-grounding prompt on Haiku dropped correct answers to 72% and was reverted.
-
 The test questions and reference answers were written by Claude (Opus 5.5)
 from risk factors sampled one per company, and answers were graded by Claude
 Sonnet 5.5. On 30 answers drawn at random and graded by hand (by me, the
 author), the model grader gave the same verdict 26 times; where they differed
-it was stricter 3 times and more lenient once, so the 83% is if anything low. Every question and every
-graded answer is in `data/golden/` and `results/`. Every graded answer,
-misses included: https://risk-radar-ten.vercel.app/exam
+it was stricter 3 times and more lenient once, so the 83% is if anything
+low. Every question and graded answer is in `data/golden/` and `results/`,
+and on the site, misses included: https://risk-radar-ten.vercel.app/exam
 
-## A public bet on next year
+## 808 predictions, graded in 2027
 
 For each company and theme, the chance that its next 10-K adds or escalates
 risk language on that theme: 808 forecasts across eight themes, frozen on
@@ -174,7 +169,17 @@ Analytics: no cookies, nothing stored on the visitor's device.
 ## Limits
 
 - The exam questions, reference answers and change labels were written by AI
-  models; 30 answers were graded by hand to check the grader.
+  models; 30 answers were graded by hand to check the grader, not the
+  questions.
+- The change classifier matched reference labels on 62.5% to 71% of 80
+  sampled edits (kappa 0.47 to 0.59, before and after re-reading disputed
+  labels; `reports/change_eval.json`), so theme counts carry that error.
+- Of the 9 trick questions declined, the agent set its own abstain flag on 4;
+  the other 5 are counted by an LLM decline judge, added after the first
+  results. Each of those 5 answers does decline.
+- All three misses are false "the filings do not say" answers. The citation
+  check blocks sources the search never returned; it does not check that a
+  sentence supports the claim (80% of claims are fully backed).
 - The forecast's real score exists only after the 2027 filings, and its edge
   over the base rate is modest.
 - The 10-Q risk factor section could not be read for 12 companies, mostly

@@ -389,6 +389,8 @@
   function route() {
     document.body.classList.remove("is-home");
     const lg = document.querySelector(".legend"); if (lg) lg.hidden = false;
+    const sq = new URLSearchParams(location.search).get("q");
+    if (sq && !location.hash) history.replaceState(null, "", "browse.html#?" + new URLSearchParams({ q: sq }));
     const h = location.hash.slice(1);
     if (h.startsWith("?")) {
       const p = new URLSearchParams(h.slice(1));

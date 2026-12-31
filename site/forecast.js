@@ -40,7 +40,7 @@ Promise.all(["index", "forecast", "forecast_score"].map(opt)).then(([ix, fc, sc]
       if (f && f.p >= 0.5) likely++;
     });
     const n = new Set(fc.forecasts.map(f => f.ticker)).size;
-    count.innerHTML = `<b class="num">${likely}</b>of ${n} companies are more likely than not to add or escalate ${esc(SHORT[t] || t)} risk`;
+    count.innerHTML = `<b class="num">${likely}</b>of ${n} companies are more likely than not to add or escalate ${esc(SHORT[t] || t)} risk${n < cos.length ? " (struck tiles filed their next 10-K before the forecast)" : ""}`;
   }
 
   function open(tk) {

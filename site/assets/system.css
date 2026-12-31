@@ -407,8 +407,6 @@ main > :is(section, .section),
 footer.closing {
   position: relative;
   box-sizing: border-box;
-  height: calc(var(--h, 1) * 100vh);
-  height: calc(var(--h, 1) * 100svh);
   padding: var(--padt) 0 calc(var(--padb) + var(--bar));
 }
 main > :is(section, .section) > :is(.wrap, .container),
@@ -467,8 +465,6 @@ main > :is(section, .section).g2 > :is(.wrap, .container) > :is(.group, .fill) {
   main > :is(section, .section):not(.hero, .section--hero),
   footer.closing {
     height: auto;
-    min-height: calc(var(--h, 1) * 100vh);
-    min-height: calc(var(--h, 1) * 100svh);
   }
   :where(main > :is(section, .section):not(.hero, .section--hero), footer.closing) {
     display: flex;
@@ -485,8 +481,6 @@ main > :is(section, .section).g2 > :is(.wrap, .container) > :is(.group, .fill) {
   main > :is(section, .section):not(.hero, .section--hero),
   footer.closing {
     height: auto;
-    min-height: calc(var(--hm, var(--h, 1)) * 100vh);
-    min-height: calc(var(--hm, var(--h, 1)) * 100lvh);
   }
   :where(main > :is(section, .section):not(.hero, .section--hero):has(> :is(.wrap, .container)), footer.closing) {
     display: grid;
