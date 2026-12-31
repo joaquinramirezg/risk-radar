@@ -4,7 +4,7 @@
   const view = document.getElementById("view");
   const ORDER = ["new", "split", "removed", "merged", "rewritten", "edited", "unchanged"];
   const LABEL = { new: "new", split: "split off", removed: "removed", merged: "merged", rewritten: "rewritten", edited: "edited", unchanged: "unchanged" };
-  let INDEX = null, FINDINGS = null, FADED = [], EVAL = null, EXAMPLE = null, theme = null, chartAll = false, coAll = false, coQuery = "";
+  let INDEX = null, FINDINGS = null, FADED = [], theme = null, chartAll = false, coAll = false, coQuery = "";
   const cache = {};
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -63,76 +63,6 @@
   }
 
 
-  // "How we know it's right": every number comes from data/eval.json (api/_tools/eval.mjs).
-  const P = x => `${Math.round(100 * x)}%`;
-  const CI = m => `<span class="num">${P(m.mean)}</span> <span class="ci num">(${P(m.lo)} to ${P(m.hi)})</span>`;
-
-  async function renderEval() {
-    document.title = "How we know it's right · Risk Radar";
-    const E = await getJSON("data/eval.json");
-    const M = E.models["claude-haiku-5-5-low"], R = E.retrieval;
-    const rung = (k, label, note) => `<tr><th scope="row">${label}</th><td>${CI(R[k].r5)}</td><td class="num">${R[k].mrr.mean.toFixed(2)}</td><td>${note}</td></tr>`;
-    const unans = M.declined_when_unanswerable;
-    const fails = E.failures.map(f => `<li><div class="who"><b>${esc(f.verdict)}</b><span>${f.retrieved_gold ? "search found the right risk factor" : "search missed the right risk factor"}</span></div>
-      <p class="q">${esc(f.question)}</p><blockquote>${esc(f.answer)}</blockquote>${f.reason ? `<p class="chart-note">Grader: ${esc(f.reason)}</p>` : ""}</li>`).join("");
-    view.innerHTML = `<div style="display:grid;gap:36px">
-      <button class="back" id="back" type="button">← Back</button>
-      <header class="co-head"><h1>How we know it's right</h1>
-        <p class="chart-note">${E.golden.n} test questions with known answers, ${E.golden.n - E.golden.answerable} of them deliberately unanswerable, run through the same search and agent that answer questions on this site.</p></header>
-      <section class="tally num" aria-label="Headline numbers">
-        <span><b>${P(M.correct.mean)}</b>answers correct</span>
-        <span><b>${unans.mean * unans.n} of ${unans.n}</b>unanswerable questions declined</span>
-        <span><b>${M.rejected_by_citation_check}</b>answers citing text the search never returned</span>
-        ${E.judge_check ? `<span><b>${E.judge_check.exact_agreement} of ${E.judge_check.n}</b>model grades matched a person's</span>` : ""}
-        <span><b>$${M.usd_per_answer.toFixed(4)}</b>per answer</span>
-        <span><b>${(M.p50_ms / 1000).toFixed(1)} s</b>typical answer time</span>
-      </section>
-      <section style="display:grid;gap:12px"><h2>Answers</h2>
-        <table class="acc"><thead><tr><th>Measure</th><th>Result (95% interval)</th></tr></thead><tbody>
-          <tr><th scope="row">Correct, graded against the reference answer</th><td>${CI(M.correct)}</td></tr>
-          <tr><th scope="row">Correct or partly correct</th><td>${CI(M.correct_or_partial)}</td></tr>
-          <tr><th scope="row">Declined a question it could have answered</th><td>${CI(M.abstained_when_answerable)}</td></tr>
-          <tr><th scope="row">Claims fully backed by the sentence they cite</th><td>${CI(M.claims_supported.rate)} <span class="ci num">${M.claims_supported.supported} of ${M.claims_supported.n}</span></td></tr>
-          <tr><th scope="row">Citations that point to the right risk factor</th><td>${CI(M.citation_precision)}</td></tr>
-          <tr><th scope="row">Slowest 5% of answers</th><td class="num">${(M.p95_ms / 1000).toFixed(1)} s or faster</td></tr>
-        </tbody></table>
-        <p class="chart-note">Model: Claude Haiku 5.5 at low effort, chosen over Claude Sonnet 5.5 for the reasons below. Every run on this page, grading included, cost $${E.eval_cost_usd.toFixed(2)} in total. A citation counts as off target when it points to a different risk factor than the one the question was written from, even if that sentence also supports the answer, so this measure undercounts.</p>
-      </section>
-      <section style="display:grid;gap:12px"><h2>Which model, and what it costs</h2>
-        <table class="acc"><thead><tr><th>Model (low effort)</th><th>Correct</th><th>Claims backed by citations</th><th>Cost per answer</th><th>Typical time</th></tr></thead><tbody>
-          ${[["claude-haiku-5-5-low", "Claude Haiku 5.5 (used here)"], ["claude-sonnet-5-5-low", "Claude Sonnet 5.5"], ["claude-haiku-5-5-low-prompt2", "Haiku with a stricter grounding prompt (rejected)"]].filter(([k]) => E.models[k]).map(([k, label]) => { const m = E.models[k]; return `<tr><th scope="row">${label}</th><td>${CI(m.correct)}</td><td>${CI(m.claims_supported.rate)}</td><td class="num">$${m.usd_per_answer.toFixed(4)}</td><td class="num">${(m.p50_ms / 1000).toFixed(1)} s</td></tr>`; }).join("")}
-        </tbody></table>
-        <p class="chart-note">On the same questions Sonnet answered ${Math.round(100 * E.sonnet_minus_haiku_correct.mean)} more in 100 correctly, but the 95% interval runs from ${Math.round(100 * E.sonnet_minus_haiku_correct.lo)} to ${Math.round(100 * E.sonnet_minus_haiku_correct.hi)}, so with ${E.golden.answerable} questions the gap is not proven, while the cost is ${Math.round(E.models["claude-sonnet-5-5-low"].usd_per_answer / M.usd_per_answer)} times higher. Haiku stays. The most common unsupported claim adds a word the filing does not say ("mainly", "because"). A prompt that forbade that made answers worse and did not make claims better backed, so it was dropped. Claims were checked by Claude Sonnet 5.5 reading only the claim and its cited sentences.</p>
-      </section>
-      <section style="display:grid;gap:12px"><h2>Search</h2>
-        <table class="acc"><thead><tr><th>Search method</th><th>Right risk factor in top 5</th><th>MRR</th><th></th></tr></thead><tbody>
-          ${rung("bm25", "Keywords only (BM25)", "")}
-          ${rung("dense", "Meaning only (bge-small embeddings)", "")}
-          ${rung("hybrid", "Both, fused (RRF)", "")}
-          ${rung("hybrid_company", "Both, limited to the company named", "what the agent does")}
-        </tbody></table>
-        <p class="chart-note">Scored over ${R.hybrid.r5.n} answerable questions. These numbers come from a Linux machine like the live server, rebuilt on every push; on a Mac the same code finds the right risk in the top 5 for 87% with the company filter, because tiny differences in floating-point arithmetic flip a few close rankings. The answer scores below and above were run on a Mac. Fusing the two methods beats keywords alone (nDCG@10 up ${R.paired.hybrid_minus_bm25_ndcg.mean.toFixed(2)}, interval ${R.paired.hybrid_minus_bm25_ndcg.lo.toFixed(2)} to ${R.paired.hybrid_minus_bm25_ndcg.hi.toFixed(2)}); its edge over meaning-only search is within the noise. Limiting to the named company adds the most (${R.paired.company_filter_ndcg.mean.toFixed(2)}).</p>
-      </section>
-      <section style="display:grid;gap:12px"><h2>Every answer that was not fully correct</h2>
-        <ol class="ex fails">${fails}</ol>
-        <p class="chart-note">Pattern: both wrong answers and the one wrong refusal came from searches that missed the right risk factor, and the agent then said, correctly for what it had read, that the filings did not say. Several "partial" grades are for details the grader could not check against the cited sentences, because it sees only the reference answer.</p>
-      </section>
-      <section style="display:grid;gap:10px"><h2>What to keep in mind</h2>
-        <p>The test questions and reference answers were written by Claude (Opus 5.5) from risk factors sampled at random, one per company, not by a person. Answers were graded by a second model (Claude Sonnet 5.5) against those references. ${E.judge_check ? `On ${E.judge_check.n} answers graded by hand, chosen at random, the model grader gave the same verdict ${E.judge_check.exact_agreement} times; where they differed, the model was stricter ${E.judge_check.model_stricter} times and more lenient ${E.judge_check.model_looser} time${E.judge_check.model_looser === 1 ? "" : "s"}, so the correct-answer rate above is, if anything, low. The hand grades are by the project's author, who also built the system.` : `That grader has not yet been checked against grades by a person; tools/grade.py is the check, and its result will appear here.`} With ${E.golden.answerable} answerable questions, differences smaller than about ten points are not meaningful. Each row of the test set and every graded answer are in the repository.</p>
-      </section>
-    </div>`;
-    // The year-over-year engine's own accuracy (matcher, splitter, change tags) lives in the footer; show it here too.
-    const acc = document.getElementById("accuracy");
-    if (acc) {
-      const sec = document.createElement("section");
-      sec.style.cssText = "display:grid;gap:12px";
-      sec.innerHTML = `<h2>The year-over-year engine</h2>`;
-      for (let n = acc.nextElementSibling; n; n = n.nextElementSibling) sec.appendChild(n.cloneNode(true));
-      view.firstElementChild.appendChild(sec);
-    }
-    view.querySelector("#back").addEventListener("click", () => { location.hash = ""; });
-    window.scrollTo(0, 0);
-  }
 
   function findingsHTML() {
     if (!FINDINGS) return "";
@@ -469,14 +399,14 @@
       }
     }
     const [tk, target, term, side] = h.split("/").map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
-    (tk === "eval" ? renderEval() : tk === "all" ? Promise.resolve(renderBrowse()) : tk && !h.startsWith("?") ? renderCompany(tk, target, term, side === "cut") : Promise.resolve(renderBrowse())).catch(fail);
+    (tk === "eval" ? Promise.resolve(location.replace("exam.html")) : tk === "all" ? Promise.resolve(renderBrowse()) : tk && !h.startsWith("?") ? renderCompany(tk, target, term, side === "cut") : Promise.resolve(renderBrowse())).catch(fail);
   }
   function fail(err) {
       view.innerHTML = `<p class="empty">Could not load the data (${esc(err.message)}). Reload the page to try again.</p>`;
   }
 
-  Promise.all([getJSON("data/index.json"), getJSON("data/findings.json").catch(() => null), getJSON("data/faded.json").catch(() => []), getJSON("data/eval.json").catch(() => null), getJSON("data/example.json").catch(() => null)]).then(([ix, fi, fa, ev, ex]) => {
-    FADED = fa; EVAL = ev; EXAMPLE = ex;
+  Promise.all([getJSON("data/index.json"), getJSON("data/findings.json").catch(() => null), getJSON("data/faded.json").catch(() => [])]).then(([ix, fi, fa]) => {
+    FADED = fa;
     INDEX = ix;
     FINDINGS = fi;
     const sk = (ix.skipped || []).length;

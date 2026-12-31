@@ -90,7 +90,9 @@ Promise.all(["index", "forecast", "forecast_score"].map(opt)).then(([ix, fc, sc]
   document.getElementById("sc-body").innerHTML = fc.themes.map(t => row(SHORT[t] || t, fc.forecasts.filter(f => f.theme === t), resolved.filter(r => r.theme === t))).join("")
     + row("All themes", fc.forecasts, resolved).replace("<tr>", '<tr class="fc-sc__all">');
   const nCos = new Set(fc.forecasts.map(f => f.ticker)).size;
+  // Before the first company is scored, a table of "pending" says nothing: show the one line instead.
+  document.querySelector(".fc-sc-wrap").hidden = !resolved.length;
   document.getElementById("sc-lede").textContent = resolved.length
     ? `${sc.companies_scored} of ${nCos} companies graded so far, ${resolved.length} of ${fc.forecasts.length} forecasts. The rest are pending until their 10-K is filed; most are due by March 1, 2027.`
-    : `0 of ${nCos} companies graded so far. The first 10-Ks filed after the freeze are expected in late January 2027, and most are due by March 1, 2027. Every row fills in as they land.`;
+    : `0 of ${fc.forecasts.length} forecasts graded so far. Each company is graded when its next 10-K is filed and read; most are due by March 1, 2027. The table fills in here, hits and misses, against each theme's base rate.`;
 });

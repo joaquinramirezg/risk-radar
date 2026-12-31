@@ -49,6 +49,13 @@ fetch("data/exam.json").then(r => r.json()).then(ex => {
     e.preventDefault(); document.querySelector(a.getAttribute("href"))?.scrollIntoView({ behavior: "smooth", block: "center" });
   });
   show(location.hash === "#misses" ? "miss" : "all");
+  const count = f => ex.items.filter(f).length;
+  document.getElementById("exam-stats").innerHTML = [
+    ["Correct", count(i => i.verdict === "correct"), `of ${ex.answerable} answerable`],
+    ["Partly right", count(i => i.verdict === "partial"), "graded partly correct"],
+    ["Wrong or missed", count(i => ["wrong", "missed", "answered", "blocked"].includes(i.verdict)), "shown in full below"],
+    ["Trick questions declined", count(i => i.verdict === "declined"), `of ${ex.n - ex.answerable}`],
+  ].map(([k, v, d]) => `<div><dt>${k}</dt><dd><b class="num">${v}</b> ${d}</dd></div>`).join("");
 }).catch(() => { list.innerHTML = `<li class="ask-wait">The answers could not load. They are also in the repository under results/.</li>`; });
 
 document.getElementById("searchf").addEventListener("submit", e => {
