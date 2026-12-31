@@ -4,7 +4,7 @@ What the S&P 100 added to its 10-K risk warnings this year, an AI analyst
 whose every graded answer is published, and 808 public predictions of what
 each company adds next, graded as the filings land.
 
-**Live: https://risk-radar-ten.vercel.app** · static site, no server, no API key
+**Live: https://risk-radar-ten.vercel.app** · static site, no server, no API key · [project page](https://joaquinramirez.dev/projects/risk-radar/)
 
 ![Risk Radar demo: the S&P 100 board by risk theme, the AI analyst's graded exam, the forecast scorecard](docs/demo.gif)
 
