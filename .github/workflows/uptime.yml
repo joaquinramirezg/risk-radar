@@ -1,7 +1,6 @@
 # Checks the live site once a day. A failed run means GitHub emails the repo
-# owner, so it only fails when a visitor would see something broken: a page or
-# the stored answers not loading. The live model being off is not a failure:
-# ask.html checks /api/health itself and falls back to the stored answers.
+# owner. The site is static (no serverless function, no API key), so this only
+# fails when a visitor would see something broken: a page or its data missing.
 name: uptime
 on:
   schedule:
@@ -13,15 +12,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Pages load
+      - name: Pages and data load
         run: |
-          for p in "" ask how forecast browse; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" "https://risk-radar-ten.vercel.app/$p")
+          base=https://risk-radar-ten.vercel.app
+          for p in "" exam how forecast browse data/exam.json data/forecast.json data/findings.json; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$base/$p")
             echo "/$p $code"; test "$code" = 200
           done
-      - name: Stored answers load
-        run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" https://risk-radar-ten.vercel.app/data/examples.json)
-          echo "/data/examples.json $code"; test "$code" = 200
-      - name: Live model (report only, never fails)
-        run: curl -s https://risk-radar-ten.vercel.app/api/health || true

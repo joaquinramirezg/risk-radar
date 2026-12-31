@@ -30,6 +30,6 @@ for (const page of pages) {
       assert.ok(m[2] in F, `${page}: unknown fact ${m[2]}`);
       assert.equal(m[3], F[m[2]], `${page}: ${m[2]} prints ${m[3]}, data says ${F[m[2]]}`);
     }
-    if (["index.html", "ask.html", "how.html"].includes(page)) assert.ok(n > 0, `${page} prints no checked numbers`);
+    if (["index.html", "exam.html", "how.html"].includes(page)) assert.ok(n > 0, `${page} prints no checked numbers`);
   });
 }

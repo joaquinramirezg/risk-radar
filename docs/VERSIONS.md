@@ -99,3 +99,25 @@ moved used the changed tool. API spend on v4: about $0.20 (the rerun with its gr
 numbers. Analytics count page views only, not who the visitors are. Still to
 do in v4: 5 to 10 real users and what they asked, and the first post. The
 forecast was frozen on 2026-11-17 (commit 950eaa9).
+
+## Final version: static (Dec 30 2026)
+
+**Question.** Can the project show the same skills without a live API key
+that costs money per visitor and breaks when the key does?
+
+**Shipped.**
+- The live question box and its serverless function are gone; `api/` is
+  excluded from the deploy, so there is no key on Vercel.
+- `exam.html`: every answer from the published 63-question run with its cited
+  sentences, reference answer, grade, and the rerun and Sonnet verdicts for the
+  same question (`tools/build_exam.py` -> `site/data/exam.json`).
+- A forecast scorecard on `forecast.html`, pending until the first company is
+  scored (`tools/score_forecast.py` -> `site/data/forecast_score.json`).
+- GitHub Actions: uptime checks pages and data once a day; the weekly filing
+  watch keeps one rolling pull request instead of opening a new one each week;
+  CI skips those data-only pull requests.
+
+**Limits.** Nobody can ask a new question on the live site; new questions run
+locally with a key. Scoring a company still needs its new 10-K run through the
+v2 pipeline, which uses the LLM change classifier.
+

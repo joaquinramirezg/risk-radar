@@ -23,18 +23,25 @@ jobs:
       - run: PYTHONPATH=src:tools python3 tools/fetch_10q.py
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-      - name: Open a pull request if any filing changed
+      - name: Update the one open pull request (or open it) if any filing changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git diff --quiet -- data/events.json && exit 0
-          branch="forecast-watch/$(date -u +%Y-%m-%d)"
+          # One rolling branch and one pull request: each week's run replaces the
+          # last one's commit, so pull requests never pile up.
+          branch="forecast-watch"
           git config user.name "forecast-watch"
           git config user.email "forecast-watch@users.noreply.github.com"
-          git switch -c "$branch"
+          git switch -C "$branch"
           git add data/events.json
           git commit -m "New filings since the forecast ($(date -u +%Y-%m-%d))"
-          git push -u origin "$branch"
+          git push --force -u origin "$branch"
           filed=$(python3 -c "import json;e=json.load(open('data/events.json'))['companies'];print(', '.join(t for t,v in e.items() if v.get('next_10k')) or 'none')")
-          gh pr create --base master --head "$branch" --title "New filings since the forecast" \
-            --body "Companies whose next 10-K is out: $filed. Score them by hand: rerun the v2 pipeline on their new 10-K, add them to data/outcomes.json, run tools/score_forecast.py."
+          body="Companies whose next 10-K is out (updated $(date -u +%Y-%m-%d)): $filed. Score them by hand: rerun the v2 pipeline on their new 10-K, add them to data/outcomes.json, run tools/score_forecast.py."
+          open=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number' 2>/dev/null || true)
+          if [ -n "$open" ]; then
+            gh pr edit "$open" --body "$body"
+          else
+            gh pr create --base master --head "$branch" --title "New filings since the forecast" --body "$body"
+          fi

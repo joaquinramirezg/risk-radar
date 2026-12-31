@@ -1,15 +1,17 @@
 # Risk Radar
 
-An AI analyst for S&P 100 risk filings: it measures how often it is right,
-and it made public predictions it will be graded on.
+What the S&P 100 added to its 10-K risk warnings this year, read by an AI
+pipeline that publishes how often it is right, and 808 public predictions of
+what each company adds next, graded as the filings land.
 
 Live: https://risk-radar-ten.vercel.app
 
 Where it stands (Dec 2026): the 808 forecasts were frozen on Nov 17 2026 and
 are graded as the 2027 10-Ks land, most of them by Mar 1 2027, on a public
-scorecard (`forecast.html#scorecard`). Ask answers about 80% of test questions
-correctly across two runs (83% and 78%). When the live model is off, the stored
-answers and full-text search still work.
+scorecard (`forecast.html#scorecard`). The AI analyst answers about 80% of
+test questions correctly across two runs (83% and 78%), and every one of its
+graded answers is on the site (`exam.html`). The live site is static: no
+server, no API key, nothing that costs money per visitor.
 
 ![Risk Radar demo: the S&P 100 board, a question answered with cited sentences, the forecast](docs/demo.gif)
 
@@ -80,37 +82,30 @@ failure quoted: https://risk-radar-ten.vercel.app/#eval
 2. `tools/build_ask_index.py` turns this year's risk factors into sentences
    with stable ids and ~1,000-character passages; `api/_tools/embed.mjs`
    embeds them offline with the same quantized model the server loads.
-3. `api/ask.js` is the only server code: a Vercel function running a small
-   tool-using agent (`search_filings`, `get_company`, `compare_years`,
+3. `api/_lib/agent.js` is a small tool-using agent (`search_filings`, `get_company`, `compare_years`,
    `theme_trend`). Every sentence a tool returns gets a per-request number;
    the answer must cite those numbers, and any citation the tools did not
    return blocks the answer.
 
-## What the live Ask costs
+## Why the live site calls no model
 
-Budget: at most $2 a month. One answer costs about $0.0006 to $0.001.
+Until Dec 2026 the site had a live question box: a Vercel function that ran
+the agent on every question, on my API key, capped at $2 a month. It worked,
+but it meant a key to keep valid, a budget to watch and an uptime alarm, for
+a few visitors a day. The model's real work happens offline, so the site now
+shows that work instead:
 
-- The three example questions on the Ask page are answered once, offline
-  (`api/_tools/examples.mjs` -> `site/data/examples.json`), and served from
-  that file: clicking one never calls the model.
-- 5 questions per visitor a day and 60 a day per server (`IP_DAILY`,
-  `DAILY_CAP`); 60 x $0.001 = $0.06 a day, under $2 even if every day hits it.
-- At most 4 model turns and 800 output tokens a turn (`LIMITS` in
-  `api/_lib/agent.js`). Repeated questions are served from memory.
-  Rerun at these limits on the same 63 questions
-  (`results/answers-claude-haiku-5-5-low-cap800.jsonl`): 83% correct
-  (72% to 93%), the same as the published run.
-- The hard stop is a $2 monthly spend limit on the Anthropic workspace that
-  holds the key. The two caps above live in server memory and reset on a new
-  instance; the workspace limit cannot be bypassed.
-- Optional, not built: a durable monthly counter (Upstash Redis through the
-  Vercel Marketplace, free tier) refusing above `MONTHLY_CAP` = 1,500 answers.
-- `GET /api/health` lists the models on the key, which spends no tokens.
-  The Ask page calls it once per visit: if the key is missing, rejected or
-  over its limit, the page says live questions are paused and keeps serving
-  the stored answers and search. `.github/workflows/uptime.yml` loads every
-  page and the stored answers once a day, and a failed run emails the repo
-  owner; the live model being off is reported, not treated as a failure.
+- The exam (`exam.html`): all 63 test questions, the answer from the
+  published run, the sentences it cited, the reference answer and the grade,
+  plus the same question's verdict in the rerun and on Sonnet. Built from the
+  committed results by `tools/build_exam.py`; the 63 answers cost $0.036.
+- Search over every risk factor sentence runs in the browser
+  (`site/data/search.json`).
+- The agent, search and citation check stay in `api/_lib/` and run locally
+  for the eval: `node api/_tools/eval.mjs answers ...` with a key. `api/` is
+  excluded from the deploy (`.vercelignore`).
+- `.github/workflows/uptime.yml` loads every page and its data once a day.
+
 4. `api/_tools/eval.mjs` runs the golden set through the same search and agent
    code that ships.
 

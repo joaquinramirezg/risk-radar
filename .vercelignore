@@ -1,0 +1,3 @@
+# The live site is static (site/). The agent in api/ runs only offline, for the
+# eval (api/_tools/eval.mjs), so no serverless function and no API key are deployed.
+api

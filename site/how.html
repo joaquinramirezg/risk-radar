@@ -47,7 +47,7 @@
       <div class="nav__item"><a class="nav__link" href="https://github.com/joaquinramirezg/risk-radar">Code</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary" href="ask.html">Ask the filings</a>
+      <a class="btn btn--primary" href="exam.html">See the AI's exam</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -61,7 +61,7 @@
       <div class="hero__text span-5">
         <h1 id="hero-h">How the <span class="nw">10-K</span> risk analyst is built and tested</h1>
         <p class="hero__lead"><span data-f="golden">63</span> written questions with known answers. The shipped model gets <span data-f="correct">83%</span> right, refuses <span data-f="refused">9</span> of <span data-f="unanswerable">9</span> it cannot answer and costs <span data-f="cost">$0.0006</span> a question.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="ask.html">Ask the filings<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="https://github.com/joaquinramirezg/risk-radar">Read the code</a></div>
+        <div class="btn-row"><a class="btn btn--primary" href="exam.html">See every answer<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="https://github.com/joaquinramirezg/risk-radar">Read the code</a></div>
       </div>
       <div class="hero__media hero__card span-6 start-7" role="img" aria-label="Share of questions whose answer passage is in the top five search results: keyword search 46%, embeddings 57%, both 59%, both with a company filter 83%">
         <div class="ladder" aria-hidden="true">
@@ -115,7 +115,7 @@
           <tr><th scope="row">Cost an answer</th><td data-f="cost">$0.0006</td><td data-f="sonnet_cost">$0.0102</td></tr>
         </tbody>
       </table></div>
-      <div class="span-6 start-7 cmp__side"><p class="cmp__note">Sonnet is right more often, but the gap is inside the error bars and it costs 18 times as much, so Haiku ships.</p><p class="cmp__note">The model grader agreed with <span data-f="judge_agree">26</span> of <span data-f="judge_n">30</span> hand grades.</p><p class="cmp__note">Ask is capped at 5 questions a visitor and 60 a day, and the example answers are stored, so the live Ask costs under $2 a month.</p><a class="link" href="browse.html#eval">See every graded answer</a></div></div>
+      <div class="span-6 start-7 cmp__side"><p class="cmp__note">Sonnet is right more often, but the gap is inside the error bars and it costs 18 times as much, so Haiku ships.</p><p class="cmp__note">The model grader agreed with <span data-f="judge_agree">26</span> of <span data-f="judge_n">30</span> hand grades.</p><p class="cmp__note">The live site calls no model: the <a class="link" href="exam.html">exam page</a> shows every answer from the published run, so nothing costs money per visitor.</p><a class="link" href="browse.html#eval">See every graded answer</a></div></div>
     </div>
   </section>
 
@@ -125,10 +125,10 @@
   <div class="wrap">
     <div class="closing__cta close--type">
       <div class="section-head">
-        <h2 id="close-h">Try it on a company you follow</h2>
-        <p>Half the answers arrive within <span data-f="p50">2.3 s</span>, each with the sentences it rests on.</p>
+        <h2 id="close-h">Read every answer it gave</h2>
+        <p><span data-f="golden">63</span> questions, each with the sentences it cited, the reference answer and the grade.</p>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="ask.html">Ask the filings<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <a class="btn btn--primary btn--xl btn--wide" href="exam.html">See the AI's exam<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <div class="closing__links">
       <div class="grid">
@@ -136,7 +136,7 @@
           <a class="nav__logo" href="./"><span class="mark" data-mark="arc" aria-hidden="true"></span>Risk Radar</a>
           <p class="footer__lede">S&amp;P 100 risk factors, year over year, from SEC EDGAR.</p>
         </div>
-        <div class="span-2 start-7 footer__col"><h3>Pages</h3><ul><li><a href="ask.html">Ask</a></li><li><a href="forecast.html">Forecast</a></li><li><a href="how.html">Method</a></li><li><a href="browse.html#all">Companies</a></li></ul></div>
+        <div class="span-2 start-7 footer__col"><h3>Pages</h3><ul><li><a href="exam.html">AI exam</a></li><li><a href="forecast.html">Forecast</a></li><li><a href="how.html">Method</a></li><li><a href="browse.html#all">Companies</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Data</h3><ul><li><a href="how.html#eval">Test results</a></li><li><a href="https://www.sec.gov/edgar/search/">SEC EDGAR</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Code</h3><ul><li><a href="https://github.com/joaquinramirezg/risk-radar">GitHub</a></li><li><a href="https://joaquinramirez.dev">Author</a></li></ul></div>
       </div>
